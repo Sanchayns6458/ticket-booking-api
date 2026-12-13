@@ -65,5 +65,17 @@ func (h *Handler) FindEvent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response.Success(w, http.StatusOK, MsgEventFetched, event)
+	tiers, err := h.repo.GetTiers(ctx, id)
+	if err != nil {
+		h.repo.logger.ErrorContext(ctx, LogFindEventFailed,
+			"method", r.Method,
+			"path", r.URL.Path,
+			"event_id", id,
+			"error", err,
+		)
+		response.Error(w, http.StatusInternalServerError, response.MsgInternalServerError)
+		return
+	}
+
+	response.Success(w, http.StatusOK, MsgEventFetched, EventDetail{Event: event, Tiers: tiers})
 }
