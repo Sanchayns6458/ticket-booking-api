@@ -8,6 +8,9 @@ CREATE TABLE IF NOT EXISTS events (
     id          UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
     name        VARCHAR(255) NOT NULL,
     description TEXT,
+    -- URL of the event's cover image. Only the link is stored, not the image
+    -- bytes: images belong in object storage (e.g. S3) behind a CDN.
+    thumbnail   TEXT,
     venue       VARCHAR(255) NOT NULL,
 
     -- Store every instant as TIMESTAMPTZ (UTC internally). Users book from any
