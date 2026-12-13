@@ -87,3 +87,30 @@ func (r *Repository) GetByID(ctx context.Context, id string) (Event, error) {
 
 	return e, nil
 }
+
+// GetTiers returns every tier of an event, most expensive first, including
+// tiers with no tickets left.
+func (r *Repository) GetTiers(ctx context.Context, eventID string) ([]Tier, error) {
+	query := `
+		SELECT id, name, price_cents, total_quantity, available_quantity
+		FROM ticket_tiers
+		WHERE event_id = $1
+		ORDER BY price_cents DESC, name`
+
+	rows, err := r.db.QueryContext(ctx, query, eventID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	tiers := []Tier{}
+	for rows.Next() {
+		var t Tier
+		if err := rows.Scan(&t.ID, &t.Name, &t.PriceCents, &t.TotalQuantity, &t.AvailableQuantity); err != nil {
+			return nil, err
+		}
+		tiers = append(tiers, t)
+	}
+
+	return tiers, rows.Err()
+}
