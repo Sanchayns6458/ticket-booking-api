@@ -38,12 +38,14 @@ func main() {
 	}
 	defer db.Close()
 
-	// Router that matches incoming request paths to handlers.
+	// Router for version 1 of the API. Modules register their routes here
+	// without the prefix, e.g. "GET /events".
 	mux := http.NewServeMux()
+	mux.Handle("/api/v1/", http.StripPrefix("/api/v1/", mux)) // catch-all for unregistered routes
 
 	// Register each module's routes here.
-	healthz.RegisterHealthzRoutes(mux)                               // /healthz (any method)
-	events.NewEventHandler(mux, db, appLogger).RegisterEventRoutes() // GET /events, GET /events/{id}
+	healthz.RegisterHealthzRoutes(mux)                               // /api/mux/healthz (any method)
+	events.NewEventHandler(mux, db, appLogger).RegisterEventRoutes() // GET /api/mux/events, GET /api/v1/events/{id}
 
 	// Start the HTTP server. This blocks until the server stops, so any
 	// setup must happen above this line.
