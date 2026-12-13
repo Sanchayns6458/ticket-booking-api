@@ -1,7 +1,19 @@
 package main
 
-import "fmt"
+import (
+	"net/http"
+
+	"github.com/Sanchayns6458/ticket-booking-api/internal/config"
+	"github.com/Sanchayns6458/ticket-booking-api/internal/modules/healthz"
+)
 
 func main() {
-	fmt.Println("Server is running now...")
+	cfg := config.MustConfig()
+
+	mux := http.NewServeMux()
+
+	// Register health check routes
+	healthz.RegisterHealthzRoutes(mux)
+
+	config.MustServerConfig(cfg, mux)
 }
