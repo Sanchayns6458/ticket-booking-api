@@ -15,6 +15,8 @@ import (
 
 	"github.com/Sanchayns6458/ticket-booking-api/internal/config"
 	"github.com/Sanchayns6458/ticket-booking-api/internal/database"
+	"github.com/Sanchayns6458/ticket-booking-api/internal/logger"
+	"github.com/Sanchayns6458/ticket-booking-api/internal/modules/events"
 	"github.com/Sanchayns6458/ticket-booking-api/internal/modules/healthz"
 	"github.com/Sanchayns6458/ticket-booking-api/internal/server"
 )
@@ -25,18 +27,25 @@ func main() {
 	// Load settings (PORT, ENV, ...) from the environment and .env file.
 	cfg := config.MustConfig()
 
+	// JSON logger: debug level in development, info level in production.
+	appLogger := logger.LoadLogger(cfg)
+
 	// Load database configuration and connect to the database. This will panic if the
-	_, err := database.MustPostgresConfig(cfg)
+	db, err := database.MustPostgresConfig(cfg)
 
 	if err != nil {
 		panic(err)
 	}
+	defer db.Close()
 
-	// Router that matches incoming request paths to handlers.
+	// Router for version 1 of the API. Modules register their routes here
+	// without the prefix, e.g. "GET /events".
 	mux := http.NewServeMux()
+	mux.Handle("/api/v1/", http.StripPrefix("/api/v1/", mux)) // catch-all for unregistered routes
 
 	// Register each module's routes here.
-	healthz.RegisterHealthzRoutes(mux) // /healthz (any method)
+	healthz.RegisterHealthzRoutes(mux)                               // /api/mux/healthz (any method)
+	events.NewEventHandler(mux, db, appLogger).RegisterEventRoutes() // GET /api/mux/events, GET /api/v1/events/{id}
 
 	// Start the HTTP server. This blocks until the server stops, so any
 	// setup must happen above this line.
