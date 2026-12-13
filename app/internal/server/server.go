@@ -1,9 +1,11 @@
-package config
+package server
 
 import (
 	"log"
 	"net/http"
 	"time"
+
+	"github.com/Sanchayns6458/ticket-booking-api/internal/config"
 )
 
 // MustServerConfig creates an HTTP server that serves mux on Config.Port
@@ -16,7 +18,7 @@ import (
 //
 // If the server fails to start or stops with an error (for example, the
 // port is already in use), it logs the error and exits the process.
-func MustServerConfig(Config Config, mux *http.ServeMux) {
+func MustServerConfig(Config config.Config, mux *http.ServeMux) {
 	srv := &http.Server{
 		Handler:      mux,
 		Addr:         ":" + Config.Port,
@@ -25,7 +27,7 @@ func MustServerConfig(Config Config, mux *http.ServeMux) {
 		IdleTimeout:  time.Second * 120, // limit for idle keep-alive connections
 	}
 
-	log.Printf("Starting server on port %s in %s mode", "Port", Config.Port, "Env", Config.Env)
+	log.Printf("Starting server on port %s in %s mode", Config.Port, Config.Env)
 	if err := srv.ListenAndServe(); err != nil {
 		log.Fatalf("Error starting server: %v", err)
 	}

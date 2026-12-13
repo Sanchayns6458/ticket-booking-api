@@ -5,6 +5,7 @@ import (
 
 	"github.com/Sanchayns6458/ticket-booking-api/internal/config"
 	"github.com/Sanchayns6458/ticket-booking-api/internal/modules/healthz"
+	"github.com/Sanchayns6458/ticket-booking-api/internal/server"
 )
 
 func main() {
@@ -15,5 +16,5 @@ func main() {
 	// Register health check routes
 	healthz.RegisterHealthzRoutes(mux)
 
-	config.MustServerConfig(cfg, mux)
+	server.MustServerConfig(cfg, mux)
 }
