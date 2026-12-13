@@ -14,6 +14,7 @@ import (
 	"net/http"
 
 	"github.com/Sanchayns6458/ticket-booking-api/internal/config"
+	"github.com/Sanchayns6458/ticket-booking-api/internal/database"
 	"github.com/Sanchayns6458/ticket-booking-api/internal/modules/healthz"
 	"github.com/Sanchayns6458/ticket-booking-api/internal/server"
 )
@@ -23,6 +24,13 @@ import (
 func main() {
 	// Load settings (PORT, ENV, ...) from the environment and .env file.
 	cfg := config.MustConfig()
+
+	// Load database configuration and connect to the database. This will panic if the
+	_, err := database.MustPostgresConfig(cfg)
+
+	if err != nil {
+		panic(err)
+	}
 
 	// Router that matches incoming request paths to handlers.
 	mux := http.NewServeMux()

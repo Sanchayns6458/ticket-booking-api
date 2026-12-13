@@ -16,6 +16,8 @@ type Config struct {
 	// Env is the runtime environment, e.g. "development" or "production"
 	// (env: ENV, default "development"). It controls things like the log level.
 	Env string
+
+	DbURL string
 }
 
 // MustConfig loads environment variables (from a .env file in the working
@@ -29,10 +31,12 @@ func MustConfig() Config {
 
 	port := getEnv("PORT", false, "8080")
 	env := getEnv("ENV", false, "development")
+	dbURL := getEnv("DATABASE_URL", true, "")
 
 	return Config{
-		Port: port,
-		Env:  env,
+		Port:  port,
+		Env:   env,
+		DbURL: dbURL,
 	}
 }
 
