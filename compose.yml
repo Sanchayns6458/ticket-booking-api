@@ -1,0 +1,33 @@
+
+name: ticket-booking-api
+
+networks:
+  ticket-booking-network:
+    driver: bridge
+    external: false
+
+volumes:
+  go-mod-cache:
+    name: yagmv3s62vynu2adokljn4sci6et
+    external: false
+  go-build-cache:
+    name: yagms62vynu2adokljn4sci6etil
+    external: false
+
+services:
+  api-server:
+    container_name: ticket-booking-api
+    build:
+      context: .
+      dockerfile: .docker/local-server/Dockerfile
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    env_file:
+      - ./app/.env
+    volumes:
+      - ./app:/app
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
+    networks:
+      - ticket-booking-network
+    restart: unless-stopped
