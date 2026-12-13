@@ -15,3 +15,19 @@ type Event struct {
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`
 }
+
+// Tier is one ticket tier of an event with its stock. Sold-out tiers are
+// included with AvailableQuantity 0.
+type Tier struct {
+	ID                string `json:"id"`
+	Name              string `json:"name"`
+	PriceCents        int64  `json:"price_cents"`
+	TotalQuantity     int    `json:"total_quantity"`
+	AvailableQuantity int    `json:"available_quantity"`
+}
+
+// EventDetail is an event with all of its tiers, returned by GET /events/{id}.
+type EventDetail struct {
+	Event
+	Tiers []Tier `json:"tiers"`
+}

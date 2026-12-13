@@ -11,13 +11,17 @@
 package main
 
 import (
+	"context"
 	"net/http"
+	"time"
 
 	"github.com/Sanchayns6458/ticket-booking-api/internal/config"
 	"github.com/Sanchayns6458/ticket-booking-api/internal/database"
 	"github.com/Sanchayns6458/ticket-booking-api/internal/logger"
+	"github.com/Sanchayns6458/ticket-booking-api/internal/modules/bookings"
 	"github.com/Sanchayns6458/ticket-booking-api/internal/modules/events"
 	"github.com/Sanchayns6458/ticket-booking-api/internal/modules/healthz"
+	"github.com/Sanchayns6458/ticket-booking-api/internal/modules/payments"
 	"github.com/Sanchayns6458/ticket-booking-api/internal/server"
 )
 
@@ -38,13 +42,20 @@ func main() {
 	}
 	defer db.Close()
 
+	// Payment provider from PAYMENT_PROVIDER. An unknown name stops the server here.
+	paymentProvider := payments.MustProvider(cfg.PaymentProvider)
+
 	// Router for version 1 of the API. Modules register their routes here
 	// without the prefix, e.g. "GET /events".
 	v1 := http.NewServeMux()
 
 	// Register each module's routes here.
-	healthz.RegisterHealthzRoutes(v1)                               // /api/v1/healthz (any method)
-	events.NewEventHandler(v1, db, appLogger).RegisterEventRoutes() // GET /api/v1/events, GET /api/v1/events/{id}
+	healthz.RegisterHealthzRoutes(v1)                                                                        // /api/v1/healthz (any method)
+	events.NewEventHandler(v1, db, appLogger).RegisterEventRoutes()                                          // GET /api/v1/events, GET /api/v1/events/{id}
+	bookingService := bookings.NewBookingHandler(v1, db, appLogger, paymentProvider).RegisterBookingRoutes() // POST /api/v1/bookings, GET /api/v1/bookings/{id}
+
+	// Every minute, give back the tickets of bookings stuck in PENDING past their hold.
+	bookings.StartExpiryWorker(context.Background(), bookingService, appLogger, time.Minute)
 
 	// Main router. Requests under /api/v1/ have the prefix removed and go to v1,
 	// so "/api/v1/events" reaches the "GET /events" route. It must be a separate
