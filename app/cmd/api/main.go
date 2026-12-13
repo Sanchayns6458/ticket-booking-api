@@ -40,12 +40,18 @@ func main() {
 
 	// Router for version 1 of the API. Modules register their routes here
 	// without the prefix, e.g. "GET /events".
-	mux := http.NewServeMux()
-	mux.Handle("/api/v1/", http.StripPrefix("/api/v1/", mux)) // catch-all for unregistered routes
+	v1 := http.NewServeMux()
 
 	// Register each module's routes here.
-	healthz.RegisterHealthzRoutes(mux)                               // /api/mux/healthz (any method)
-	events.NewEventHandler(mux, db, appLogger).RegisterEventRoutes() // GET /api/mux/events, GET /api/v1/events/{id}
+	healthz.RegisterHealthzRoutes(v1)                               // /api/v1/healthz (any method)
+	events.NewEventHandler(v1, db, appLogger).RegisterEventRoutes() // GET /api/v1/events, GET /api/v1/events/{id}
+
+	// Main router. Requests under /api/v1/ have the prefix removed and go to v1,
+	// so "/api/v1/events" reaches the "GET /events" route. It must be a separate
+	// router: stripping the prefix and sending the request back into the same
+	// router makes it redirect instead of answering.
+	mux := http.NewServeMux()
+	mux.Handle("/api/v1/", http.StripPrefix("/api/v1", v1))
 
 	// Start the HTTP server. This blocks until the server stops, so any
 	// setup must happen above this line.
