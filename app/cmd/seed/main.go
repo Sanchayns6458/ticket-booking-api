@@ -36,4 +36,11 @@ func main() {
 		log.Fatalf("seed events: %v", err)
 	}
 	log.Printf("Events seeded: %d new rows", inserted)
+
+	log.Println("Seeding ticket tiers...")
+	inserted, err = seeders.SeedTicketTiers(ctx, db)
+	if err != nil {
+		log.Fatalf("seed ticket tiers: %v", err)
+	}
+	log.Printf("Ticket tiers seeded: %d new rows", inserted)
 }

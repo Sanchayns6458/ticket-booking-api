@@ -1,4 +1,4 @@
-.PHONY: migrate-up migrate-down
+.PHONY: migrate-up migrate-down test
 
 # Generate migration files
 make-migration:
@@ -21,3 +21,6 @@ db-seed:
 	@echo "Seeding the database..."
 	@go run ./cmd/seed
 	@echo "Database seeding completed successfully."
+
+test:
+	@go test ./... -race -count=1
