@@ -1,3 +1,13 @@
+// Command api starts the ticket booking HTTP API server.
+//
+// Configuration is read from environment variables, or from a .env file
+// in the working directory (see the config package). Main settings:
+//   - PORT: port the server listens on (default "8080")
+//   - ENV:  runtime environment, e.g. "development" or "production"
+//
+// Run it locally from the app folder with:
+//
+//	go run ./cmd/api
 package main
 
 import (
@@ -8,13 +18,19 @@ import (
 	"github.com/Sanchayns6458/ticket-booking-api/internal/server"
 )
 
+// main wires the application together: it loads the configuration,
+// registers every module's routes on one router, and starts the server.
 func main() {
+	// Load settings (PORT, ENV, ...) from the environment and .env file.
 	cfg := config.MustConfig()
 
+	// Router that matches incoming request paths to handlers.
 	mux := http.NewServeMux()
 
-	// Register health check routes
-	healthz.RegisterHealthzRoutes(mux)
+	// Register each module's routes here.
+	healthz.RegisterHealthzRoutes(mux) // /healthz (any method)
 
+	// Start the HTTP server. This blocks until the server stops, so any
+	// setup must happen above this line.
 	server.MustServerConfig(cfg, mux)
 }
