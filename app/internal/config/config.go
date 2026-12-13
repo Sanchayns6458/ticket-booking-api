@@ -18,6 +18,10 @@ type Config struct {
 	Env string
 
 	DbURL string
+
+	// PaymentProvider picks who charges the card (env: PAYMENT_PROVIDER,
+	// default "simulator"). See payments.NewProvider for the names.
+	PaymentProvider string
 }
 
 // MustConfig loads environment variables (from a .env file in the working
@@ -32,11 +36,13 @@ func MustConfig() Config {
 	port := getEnv("PORT", false, "8080")
 	env := getEnv("ENV", false, "development")
 	dbURL := getEnv("DATABASE_URL", true, "")
+	paymentProvider := getEnv("PAYMENT_PROVIDER", false, "simulator")
 
 	return Config{
-		Port:  port,
-		Env:   env,
-		DbURL: dbURL,
+		Port:            port,
+		Env:             env,
+		DbURL:           dbURL,
+		PaymentProvider: paymentProvider,
 	}
 }
 
